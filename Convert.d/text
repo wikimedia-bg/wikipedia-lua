@@ -47,10 +47,11 @@ local eng_scales = {
 }
 
 local all_categories = {
-	unit = "[[Category:Convert errors]]",
-	option = "[[Category:Convert errors]]",
-	warning = '[[Category:Convert invalid options]]',
-	tracking = '[[Category:Convert tracking]]',
+	unit        = "[[Категория:Грешки при преобразуване]]",
+	option      = "[[Категория:Грешки при преобразуване]]",
+	warning     = '[[Категория:Невалидни параметри на преобразуване]]',
+	tracking    = '[[Категория:Проследяване на преобразувания]]',
+	wd_multiple = '[[Категория:Преобразувания с повече от една стойност]]'
 }
 
 -- For some error messages, the following puts the wanted style around
