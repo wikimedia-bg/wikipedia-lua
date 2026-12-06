@@ -333,11 +333,16 @@ local function adjustparameters(tdata, parms, index)
 		end
 		local ucode = result[1][2]
 		local item = ucode
+		local total = 0
 		for i = result.n, 1, -1 do
 			if result[i][2] == ucode then
 				insert2(result[i][1], item)
 				item = sep
+				total = total + 1
 			end
+		end
+		if total > 1 then
+			parms.wd_multiple = true
 		end
 		return true
 	else
