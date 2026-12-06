@@ -526,19 +526,17 @@ end
 -- ]
 --
 function parseFormat(str)
-	local chr, esc, param, root, cur, prev, new
+	local chr, esc, param, root, cur, prev, new, wikilinkEnd
 	local params = {}
-	
+
 	local function newObject(array)
 		local obj = {}  -- new object
 		obj.str = ""
-		
 		array[#array + 1] = obj  -- array{object}
 		obj.parent = array
-		
 		return obj
 	end
-	
+
 	local function endParam()
 		if param > 0 then
 			if cur.str ~= "" then
@@ -552,19 +550,54 @@ function parseFormat(str)
 			param = 0
 		end
 	end
-	
+
+	local function containsFormatParameter(str)
+		local i = 1
+		while i <= #str do
+			local chr = str:sub(i, i)
+			if chr == '\\' then
+				i = i + 2
+			elseif chr == '%' then
+				local param = str:sub(i + 1, i + 1)
+				if parameters['%' .. param] then
+					return true
+				end
+				i = i + 1
+			else
+				i = i + 1
+			end
+		end
+		return false
+	end
+
+	local function findWikilinkEnd(str, start)
+		local i = start
+		while i < #str do
+			local chr = str:sub(i, i)
+			if chr == '\\' then
+				i = i + 2
+			elseif chr == ']' and str:sub(i, i + 1) == ']]' then
+				return i
+			else
+				i = i + 1
+			end
+		end
+		return nil
+	end
+
 	root = {}  -- array
 	root.req = {}
 	cur = newObject(root)
 	prev = nil
-	
 	esc = false
 	param = 0
-	
+
 	for i = 1, #str do
-		chr = str:sub(i,i)
-		
-		if not esc then
+		chr = str:sub(i, i)
+		if wikilinkEnd and i <= wikilinkEnd then
+			-- запазваме съдържанието на уикипрепратката без обработка
+			cur.str = cur.str .. chr
+		elseif not esc then
 			if chr == '\\' then
 				endParam()
 				esc = true
@@ -574,13 +607,32 @@ function parseFormat(str)
 					cur = newObject(cur.parent)
 				end
 				param = 2
+			elseif chr == '[' and str:sub(i + 1, i + 1) == '[' then
+				local linkEnd = findWikilinkEnd(str, i + 2)
+				if linkEnd and not containsFormatParameter(str:sub(i + 2, linkEnd - 1)) then
+					-- двойни скоби без параметри: уикипрепратка
+					endParam()
+					wikilinkEnd = linkEnd + 1
+					cur.str = cur.str .. chr
+				else
+					-- двойни скоби с параметри: запазваме поведението на format
+					endParam()
+					if prev and cur.str == "" then
+						table.remove(cur.parent)
+						cur = prev
+					end
+					cur.child = {}
+					cur.child.req = {}
+					cur.child.parent = cur
+					cur = newObject(cur.child)
+				end
 			elseif chr == '[' then
 				endParam()
 				if prev and cur.str == "" then
 					table.remove(cur.parent)
 					cur = prev
 				end
-				cur.child = {}  -- new array
+				cur.child = {}
 				cur.child.req = {}
 				cur.child.parent = cur
 				cur = newObject(cur.child)
@@ -601,29 +653,27 @@ function parseFormat(str)
 						endParam()
 					end
 				end
-				
 				cur.str = cur.str .. replaceSpecialChar(chr)
 			end
 		else
 			cur.str = cur.str .. chr
 			esc = false
 		end
-		
 		prev = nil
 	end
-	
+
 	endParam()
-	
+
 	-- make sure that at least one required parameter has been defined
 	if not next(root.req) then
 		throwError("missing-required-parameter")
 	end
-	
+
 	-- make sure that the separator parameter "%s" is not amongst the required parameters
 	if root.req[parameters.separator] then
 		throwError("extra-required-parameter", parameters.separator)
 	end
-	
+
 	return root, params
 end
 
