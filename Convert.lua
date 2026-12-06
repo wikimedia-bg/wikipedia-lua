@@ -3685,6 +3685,11 @@ local function main_convert(frame)
 			end
 		end
 	end
+
+	if (frame.args.ignore_errors == '1' or frame.args.ignore_errors == 'y' or frame.args.ignore_errors == 'yes') and mw.ustring.find(tostring(result or parms.input_text or ''), 'class%s*=%s*["\']?error[%s"\'>]') then
+		return ''
+	end
+
 	-- If input=x gives a problem, the result should be just the user input
 	-- (if x is a property like P123 it has been replaced with '').
 	-- An unknown input unit would display the input and an error message
