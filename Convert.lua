@@ -3691,9 +3691,6 @@ local function main_convert(frame)
 	-- with success == true at this point.
 	-- Also, can have success == false with a message that outputs an empty string.
 	if parms.input_text then
-		if success and not parms.have_problem then
-			return result
-		end
 		local cat
 		if parms.tracking then
 			-- Add a tracking category using the given text as the category sort key.
@@ -3703,6 +3700,9 @@ local function main_convert(frame)
 		end
 		if parms.wd_multiple then
 			cat = (cat or '') .. wanted_category('wd_multiple')
+		end
+		if success and not parms.have_problem then
+			return result
 		end
 		return parms.input_text .. (cat or '')
 	end
