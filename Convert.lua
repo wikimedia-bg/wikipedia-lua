@@ -3701,6 +3701,9 @@ local function main_convert(frame)
 			-- items could be tracked, using different sort keys for convenience.
 			cat = wanted_category('tracking', parms.tracking)
 		end
+		if parms.wd_multiple then
+			cat = (cat or '') .. wanted_category('wd_multiple')
+		end
 		return parms.input_text .. (cat or '')
 	end
 	return success and result or message(parms, result)
