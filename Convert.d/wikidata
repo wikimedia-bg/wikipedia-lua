@@ -179,31 +179,35 @@ local function matches_qualifier(statement, qual)
 end
 
 local function get_statements(parms, pid)
-	-- Get specified item and return a list of tables with each statement for property pid.
-	-- Each table is of form {statqual=sq, stmt=statement} where sq = statement qualifier (nil if none).
-	-- Statements are in Wikidata's order except that those with preferred rank
-	-- are first, then normal rank. Any other rank is ignored.
-	local stored = {}  -- qualifiers of statements that are first for the qualifier, and will be returned
-	local qid = strip_to_nil(parms.qid)  -- nil for current page's item, or an item id (expensive)
-	local qual = strip_to_nil(parms.qual)  -- nil or id of wanted P518 (applies to part) item in qualifiers
-	local result = Collection.new()
+	-- Return separate collections of preferred and normal statements.
+	-- Statements with other ranks are ignored.
+	local qid = strip_to_nil(parms.qid)
+	local qual = strip_to_nil(parms.qual)
+	local preferred = Collection.new()
+	local normal = Collection.new()
 	local entity = mw.wikibase.getEntity(qid)
 	if type(entity) == 'table' then
 		local statements = (entity.claims or {})[pid]
 		if type(statements) == 'table' then
-			for _, rank in ipairs({ 'preferred', 'normal' }) do
-				for _, statement in ipairs(statements) do
-					if type(statement) == 'table' and rank == statement.rank then
+			for _, statement in ipairs(statements) do
+				if type(statement) == 'table' then
+					local target
+					if statement.rank == 'preferred' then
+						target = preferred
+					elseif statement.rank == 'normal' then
+						target = normal
+					end
+					if target then
 						local is_match, statqual = matches_qualifier(statement, qual)
 						if is_match then
-							result:add({ statqual = statqual, stmt = statement })
+							target:add({ statqual = statqual, stmt = statement })
 						end
 					end
 				end
 			end
 		end
 	end
-	return result
+	return preferred, normal
 end
 
 local function input_from_property(tdata, parms, pid)
@@ -211,67 +215,47 @@ local function input_from_property(tdata, parms, pid)
 	-- return a collection of {amount, ucode} pairs (two strings)
 	-- for each matching item/property, or return nothing.
 	--------------------------------------------------------------------------------
-	-- There appear to be few restrictions on how Wikidata is organized so it is
-	-- very likely that any decision a module makes about how to handle data
-	-- will be wrong for some cases at some time. This meets current requirements.
-	-- For each qualifier (or if no qualifier), if there are any preferred
-	-- statements, use them and ignore any normal statements.
-	-- For each qualifier, for the preferred statements if any, or for
-	-- the normal statements (but not both):
-	-- * Accept each statement if it has no qualifier (this will not occur
-	--   if qual=x is specified because other code already ensures that in that
-	--   case, only statements with a qualifier matching x are considered).
-	-- * Ignore any statements after the first if it has a qualifier.
-	-- The rationale is that for the diameter at [[South Pole Telescope]], want
-	-- convert to show the diameters for both the primary and secondary mirrors
-	-- if the convert does not specify which diameter is wanted.
-	-- However, if convert is given the wanted qualifier, only one value
-	-- (_the_ diameter) is wanted. For simplicity/consistency, that is also done
-	-- even if no qual=x is specified. Unclear what should happen.
-	-- For the wavelength at [[Nançay Radio Telescope]], want to show all three
-	-- values, and the values have no qualifiers.
+	-- Preferred statements are used whenever at least one valid value
+	-- can be extracted from them. Otherwise, normal statements are used.
+	-- For each qualifier, only the first valid statement is accepted.
 	--------------------------------------------------------------------------------
-	local result = Collection.new()
-	local done = {}
-	local skip_normal
-	for _, t in ipairs(get_statements(parms, pid)) do
-		local statement = t.stmt
-		if statement.mainsnak and statement.mainsnak.datatype == 'quantity' then
-			local value = (statement.mainsnak.datavalue or {}).value
-			if value then
-				local amount = value.amount
-				if amount then
-					amount = tostring(amount)  -- in case amount is ever a number
-					if amount:sub(1, 1) == '+' then
-						amount = amount:sub(2)
-					end
-					local unit = value.unit
-					if type(unit) == 'string' then
-						unit = unit:match('Q%d+$')  -- unit item id is at end of URL
-						local ucode = make_unit(tdata.wikidata_units, parms, unit)
-						if ucode then
-							local skip
-							if t.statqual then
-								if done[t.statqual] then
-									skip = true
-								else
-									done[t.statqual] = true
+	local preferred, normal = get_statements(parms, pid)
+	local function extract_values(statements)
+		local result = Collection.new()
+		local done = {}
+		for _, t in ipairs(statements) do
+			local statement = t.stmt
+			if statement.mainsnak and statement.mainsnak.datatype == 'quantity' then
+				local value = (statement.mainsnak.datavalue or {}).value
+				if value then
+					local amount = value.amount
+					if amount then
+						amount = tostring(amount)
+						if amount:sub(1, 1) == '+' then
+							amount = amount:sub(2)
+						end
+						local unit = value.unit
+						if type(unit) == 'string' then
+							unit = unit:match('Q%d+$')
+							local ucode = make_unit(tdata.wikidata_units, parms, unit)
+							if ucode then
+								if not t.statqual or not done[t.statqual] then
+									if t.statqual then
+										done[t.statqual] = true
+									end
+									result:add({ amount, ucode })
 								end
-							else
-								if statement.rank == 'preferred' then
-									skip_normal = true
-								elseif skip_normal then
-									skip = true
-								end
-							end
-							if not skip then
-								result:add({ amount, ucode })
 							end
 						end
 					end
 				end
 			end
 		end
+		return result
+	end
+	local result = extract_values(preferred)
+	if result.n == 0 then
+		result = extract_values(normal)
 	end
 	return result
 end
