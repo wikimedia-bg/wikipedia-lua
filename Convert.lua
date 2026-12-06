@@ -3666,49 +3666,56 @@ local function process(parms, in_unit_table, out_unit_table)
 end
 
 local function main_convert(frame)
-	-- Do convert, and if needed, do it again with higher default precision.
-	local parms = { frame = frame }  -- will hold template arguments, after translation
+	-- Do convert and, if needed, do it again with higher default precision.
+	local parms = { frame = frame } -- will hold template arguments, after translation
 	set_config(frame.args)
 	local success, result = get_parms(parms, frame:getParent().args)
+	local output
 	if success then
 		if type(result) ~= 'table' then
-			return tostring(result)
-		end
-		local in_unit_table = result
-		local out_unit_table
-		for _ = 1, 2 do  -- use counter so cannot get stuck repeating convert
-			success, result, out_unit_table = process(parms, in_unit_table, out_unit_table)
-			if success and parms.do_convert_again then
-				parms.do_convert_again = false
-			else
-				break
+			output = tostring(result)
+		else
+			local in_unit_table = result
+			local out_unit_table
+
+			for _ = 1, 2 do
+				success, result, out_unit_table =
+					process(parms, in_unit_table, out_unit_table)
+
+				if success and parms.do_convert_again then
+					parms.do_convert_again = false
+				else
+					break
+				end
 			end
 		end
 	end
 
-	if (frame.args.hide_errors == '1' or frame.args.hide_errors == 'y' or frame.args.hide_errors == 'yes') and mw.ustring.find(tostring(result or parms.input_text or ''), 'class%s*=%s*["\']?error[%s"\'>]') then
-		return ''
+	if not output then
+		-- If input=x gives a problem, the result should be just the user input.
+		if parms.input_text then
+			if success and not parms.have_problem then
+				output = result .. (parms.wd_multiple and wanted_category('wd_multiple') or '')
+			else
+				local cat
+				if parms.tracking then
+					cat = wanted_category('tracking', parms.tracking)
+				end
+				output = parms.input_text .. (cat or '')
+			end
+		else
+			output = success and result or message(parms, result)
+		end
 	end
 
-	-- If input=x gives a problem, the result should be just the user input
-	-- (if x is a property like P123 it has been replaced with '').
-	-- An unknown input unit would display the input and an error message
-	-- with success == true at this point.
-	-- Also, can have success == false with a message that outputs an empty string.
-	if parms.input_text then
-		if success and not parms.have_problem then
-			return result .. (parms.wd_multiple and wanted_category('wd_multiple') or '')
+	-- Hide error messages if requested.
+	if frame.args.hide_errors == '1' or frame.args.hide_errors == 'y' or frame.args.hide_errors == 'yes' then
+		if mw.ustring.find(tostring(output or ''), 'class%s*=%s*["\']?error[%s"\'>]') then
+			return ''
 		end
-		local cat
-		if parms.tracking then
-			-- Add a tracking category using the given text as the category sort key.
-			-- There is currently only one type of tracking, but in principle multiple
-			-- items could be tracked, using different sort keys for convenience.
-			cat = wanted_category('tracking', parms.tracking)
-		end
-		return parms.input_text .. (cat or '')
 	end
-	return success and result or message(parms, result)
+
+	return output
 end
 
 local function _unit(unitcode, options)
