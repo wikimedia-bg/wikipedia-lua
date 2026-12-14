@@ -20,7 +20,7 @@ local p = {
 		["10^9"]   = ' млрд.',
 		["10^12"]  = ' трлн.',
 		["decimal-mark"] = ',',
-		["delimiter"]    = '&nbsp;'
+		["delimiter"]    = ' ' -- nbsp;
 	},
 	["datetime"] = {
 		["prefixes"] = {
@@ -30,9 +30,9 @@ local p = {
 			["decade-period"] = '-те',
 			["millennium"]    = ' хилядолетие',
 			["century"]       = ' век',
-			["million-years"] = '&nbsp;млн. години',
-			["billion-years"] = '&nbsp;млрд. години',
-			["year"]          = '&nbsp;г.',
+			["million-years"] = ' млн. години',
+			["billion-years"] = ' млрд. години',
+			["year"]          = ' г.',
 			["years"]         = ' години'
 		},
 		["julian-calendar"] = 'Приемане на григорианския календар', -- linked page title
