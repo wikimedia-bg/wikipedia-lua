@@ -316,7 +316,16 @@ local function is_valid_date (year, month, day)
 		return false;
 	end
 																					-- here when date parts represent a valid date
-	return os.time({['year']=y, ['month']=m, ['day']=d, ['hour']=0}) <= os.time();	-- date at midnight must be less than or equal to current date/time
+	-- confirm that the date is less than or equal to today
+	--
+	-- Optimization: Avoid using os.time(), which changes every second.
+	-- Optimization: Avoid checking today.day, which changes every day, unless needed (same year/month).
+	-- https://phabricator.wikimedia.org/T416616
+	if ((y > today.year) or (y == today.year and m > today.month) or (y == today.year and m == today.month and d > today.day)) then
+		return false;
+	end
+
+	return true;
 end
 
 
