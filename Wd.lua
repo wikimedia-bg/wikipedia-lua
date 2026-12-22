@@ -1618,12 +1618,6 @@ function Config:timeMatches(claim)
 	if atYear == nil then
 		atYear = now['year']
 	end
-	if atMonth == nil then
-		atMonth = now['month']
-	end
-	if atDay == nil then
-		atDay = now['day']
-	end
 	
 	startTime = self:getSingleRawQualifier(claim, p.aliasesP.startTime)
 	if startTime and startTime ~= "" and startTime ~= " " then
@@ -1646,6 +1640,17 @@ function Config:timeMatches(claim)
 		endTimeY = nil
 		endTimeM = nil
 		endTimeD = nil
+	end
+	
+	-- Reading the day makes the page expire from the parser cache at midnight
+	-- (T416616), so read it only if the year does not decide the comparison.
+	if startTimeY == atYear or endTimeY == atYear then
+		if atMonth == nil then
+			atMonth = now['month']
+		end
+		if atDay == nil then
+			atDay = now['day']
+		end
 	end
 	
 	if self.periods[1] then
