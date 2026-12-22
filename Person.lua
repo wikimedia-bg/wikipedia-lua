@@ -107,7 +107,13 @@ function age(dateOfBirth, dateOfDeath)
 		return nil
 	end
 	if isEmpty(dateOfDeath) or dateOfDeath:isEmpty() then
-		dateOfDeath = Date.currentDate()
+		-- Reading the day makes the page expire from the parser cache at midnight
+		-- (T416616), so read it only in the birth month.
+		local now = Date.currentDate()
+		dateOfDeath = { year = now.year, month = now.month }
+		if now.month == dateOfBirth.month then
+			dateOfDeath.day = now.day
+		end
 	elseif dateOfDeath.unknown then
 		return nil
 	end
