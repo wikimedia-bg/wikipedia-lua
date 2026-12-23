@@ -32,12 +32,12 @@ local passthrough = {
 }
 
 -- helper functions
-local andnum = function(s, n) return string.format(cfg.arg[s .. '_and_num'], n) end
+local andnum = function(s, n) return mw.ustring.format(cfg.arg[s .. '_and_num'], n) end
 local isblank = function(v) return (v or '') == '' end
 
 local function concatstrings(s)
 	local r = table.concat(s, '')
-	if isblank(mw.text.trim(r)) then return nil end
+	if mw.ustring.match(r, '^%s*$') then return nil end
 	return r
 end
 
@@ -62,11 +62,11 @@ local function getSubgroup(args, listnum, listText, prefix)
 	for k, v in pairs(args) do
 		k = tostring(k)
 		for _, w in ipairs(subgroups_and_num) do
-			w = string.format(w, listnum) .. "_"
-			if (#k > #w) and (k:sub(1, #w) == w) then
-				subArgs[k:sub(#w + 1)] = v
+			w = mw.ustring.format(w, listnum) .. "_"
+			if (mw.ustring.len(k) > mw.ustring.len(w)) and (mw.ustring.sub(k, 1, mw.ustring.len(w)) == w) then
+				subArgs[mw.ustring.sub(k, mw.ustring.len(w) + 1)] = v
 				hasSubArgs = true
-				subArgs.argHash = subArgs.argHash + (v and #v or 0)
+				subArgs.argHash = subArgs.argHash + (v and mw.ustring.len(v) or 0)
 			end
 		end
 	end
@@ -118,8 +118,8 @@ function p._navbox(args)
 				return index % 2 == 1 and first or second
 			end
 		end
-		local regex = orphanCat:gsub('([%[%]])', '%%%1')
-		return (wikitext:gsub(regex, ''):gsub(cfg.marker.regex, changer)) -- () omits gsub count
+		local regex = mw.ustring.gsub(orphanCat, '([%[%]])', '%%%1')
+		return (mw.ustring.gsub(mw.ustring.gsub(wikitext, regex, ''), cfg.marker.regex, changer)) -- () omits gsub count
 	end
 
 	local function processItem(item, nowrapitems)
@@ -311,9 +311,9 @@ function p._navbox(args)
 			and getSubgroup(args, listnum, args[list_and_num]) or args[list_and_num]
 
 		local oddEven = cfg.marker.oddeven
-		if listText:sub(1, 12) == '</div><table' then
+		if mw.ustring.sub(listText, 1, 12) == '</div><table' then
 			-- Assume list text is for a subgroup navbox so no automatic striping for this row.
-			oddEven = listText:find(cfg.pattern.navbox_title) and cfg.marker.restart or cfg.class.navbox_odd_part
+			oddEven = mw.ustring.find(listText, cfg.pattern.navbox_title) and cfg.marker.restart or cfg.class.navbox_odd_part
 		end
 
 		local liststyle_and_num = andnum('liststyle', listnum)
@@ -409,7 +409,7 @@ function p._navbox(args)
 	local function hasBackgroundColors()
 		for _, key in ipairs({cfg.arg.titlestyle, cfg.arg.groupstyle,
 			cfg.arg.basestyle, cfg.arg.abovestyle, cfg.arg.belowstyle}) do
-			if tostring(args[key]):find('background', 1, true) then
+			if mw.ustring.find(tostring(args[key]), 'background', 1, true) then
 				return true
 			end
 		end
@@ -419,7 +419,7 @@ function p._navbox(args)
 	local function hasBorders()
 		for _, key in ipairs({cfg.arg.groupstyle, cfg.arg.basestyle,
 			cfg.arg.abovestyle, cfg.arg.belowstyle}) do
-			if tostring(args[key]):find('border', 1, true) then
+			if mw.ustring.find(tostring(args[key]), 'border', 1, true) then
 				return true
 			end
 		end
@@ -429,7 +429,7 @@ function p._navbox(args)
 	local function isIllegible()
 		local styleratio = require('Module:Color contrast')._styleratio
 		for key, style in pairs(args) do
-			if tostring(key):match(cfg.pattern.style) then
+			if mw.ustring.match(tostring(key), cfg.pattern.style) then
 				if styleratio{mw.text.unstripNoWiki(style)} < 4.5 then
 					return true
 				end
@@ -455,7 +455,7 @@ function p._navbox(args)
 			or subpage == cfg.keyword.subpage_testcases then return end
 
 		for _, cat in ipairs(getTrackingCategories(border)) do
-			builder:wikitext('[[Category:' .. cat .. ']]')
+			builder:wikitext('[[Категория:' .. cat .. ']]')
 		end
 	end
 
@@ -539,11 +539,11 @@ function p._navbox(args)
 	local argHash = 0
 	for k, arg in pairs(args) do
 		if type(arg) == 'string' then
-			for marker in string.gfind(arg, strip_marker_pattern) do
+			for marker in mw.ustring.gmatch(arg, strip_marker_pattern) do
 				table.insert(hiding_templatestyles, marker)
 			end
-			argHash = argHash + #arg
-			args[k] = string.gsub(arg, strip_marker_pattern, '')
+			argHash = argHash + mw.ustring.len(arg)
+			args[k] = mw.ustring.gsub(arg, strip_marker_pattern, '')
 		end
 	end
 	
@@ -553,7 +553,7 @@ function p._navbox(args)
 
 	for k, _ in pairs(args) do
 		if type(k) == 'string' then
-			local listnum = k:match(cfg.pattern.listnum)
+			local listnum = mw.ustring.match(k, cfg.pattern.listnum)
 			if listnum and args[andnum('list', tonumber(listnum))] then
 				table.insert(listnums, tonumber(listnum))
 			end
@@ -602,7 +602,7 @@ function p._navbox(args)
 		res:node(add_navbox_styles(hiding_templatestyles))
 		local nav = res:tag('div')
 			:attr('role', 'navigation')
-			:addClass(cfg.class.navbox)
+			:addClass(args.mobile and cfg.class.navbox_mobile or cfg.class.navbox)
 			:addClass(args[cfg.arg.navboxclass])
 			:cssText(args[cfg.arg.bodystyle])
 			:cssText(args[cfg.arg.style])
@@ -622,7 +622,7 @@ function p._navbox(args)
 		end
 	end
 
-	if (args[cfg.arg.nocat] or cfg.keyword.nocat_false):lower() == cfg.keyword.nocat_false then
+	if mw.ustring.lower(args[cfg.arg.nocat] or cfg.keyword.nocat_false) == cfg.keyword.nocat_false then
 		renderTrackingCategories(res, border)
 	end
 	return striped(tostring(res), border)
@@ -642,10 +642,10 @@ function p._withCollapsibleGroups(pargs)
 		if k and type(k) == 'string' then
 			if passthrough[k] or passthroughLocal[k] then
 				targs[k] = v
-			elseif (k:match(cfg.pattern.num)) then
-				local n = k:match(cfg.pattern.num)
+			elseif (mw.ustring.match(k, cfg.pattern.num)) then
+				local n = mw.ustring.match(k, cfg.pattern.num)
 				local list_and_num = andnum('list', n)
-				if ((k:match(cfg.pattern.listnum) or k:match(cfg.pattern.contentnum))
+				if ((mw.ustring.match(k, cfg.pattern.listnum) or mw.ustring.match(k, cfg.pattern.contentnum))
 						and targs[list_and_num] == nil
 						and pargs[andnum('group', n)] == nil
 						and pargs[andnum('sect', n)] == nil
@@ -657,7 +657,7 @@ function p._withCollapsibleGroups(pargs)
 					if (targs[list_and_num] and inArray(cfg.keyword.subgroups, targs[list_and_num])) then
 						targs[list_and_num] = getSubgroup(pargs, n, targs[list_and_num])
 					end
-				elseif ((k:match(cfg.pattern.groupnum) or k:match(cfg.pattern.sectnum) or k:match(cfg.pattern.sectionnum))
+				elseif ((mw.ustring.match(k, cfg.pattern.groupnum) or mw.ustring.match(k, cfg.pattern.sectnum) or mw.ustring.match(k, cfg.pattern.sectionnum))
 						and targs[list_and_num] == nil) then
 					local titlestyle = concatstyles({
 						pargs[cfg.arg.groupstyle] or '',
@@ -688,7 +688,7 @@ function p._withCollapsibleGroups(pargs)
 						and cfg.keyword.state_uncollapsed
 						or (pargs[andnum('state', n)] or cfg.keyword.state_collapsed)
 					
-					targs[list_and_num] =p._navbox({
+					targs[list_and_num] = p._navbox({
 						cfg.keyword.border_child,
 						[cfg.arg.navbar] = cfg.keyword.navbar_plain,
 						[cfg.arg.state] = state,
@@ -712,7 +712,7 @@ function p._withCollapsibleGroups(pargs)
 	targs[cfg.arg.bodystyle] = nil
 
 	-- child or subgroup
-	if not targs[cfg.arg.border] then targs[cfg.arg.border] = pargs[1] end
+	if targs[cfg.arg.border] == nil then targs[cfg.arg.border] = pargs[1] end
 
 	return p._navbox(targs)
 end --p._withCollapsibleGroups
@@ -738,8 +738,8 @@ function p._withColumns(pargs)
 		if passthrough[k] or passthroughLocal[k] then
 			targs[k] = v
 		elseif type(k) == 'string' then
-			if k:match(cfg.pattern.listnum) then
-				local n = k:match(cfg.pattern.listnum)
+			if mw.ustring.match(k, cfg.pattern.listnum) then
+				local n = mw.ustring.match(k, cfg.pattern.listnum)
 				targs[andnum('liststyle', n + 2)] = pargs[andnum('liststyle', n)]
 				targs[andnum('group', n + 2)] = pargs[andnum('group', n)]
 				targs[andnum('groupstyle', n + 2)] = pargs[andnum('groupstyle', n)]
@@ -748,12 +748,12 @@ function p._withColumns(pargs)
 				else
 					targs[andnum('list', n + 2)] = v
 				end
-			elseif (k:match(cfg.pattern.colheadernum) and v ~= '') then
-				table.insert(colheadernums, tonumber(k:match(cfg.pattern.colheadernum)))
-			elseif (k:match(cfg.pattern.colnum) and v ~= '') then
-				table.insert(colnums, tonumber(k:match(cfg.pattern.colnum)))
-			elseif (k:match(cfg.pattern.colfooternum) and v ~= '') then
-				table.insert(colfooternums, tonumber(k:match(cfg.pattern.colfooternum)))
+			elseif (mw.ustring.match(k, cfg.pattern.colheadernum) and v ~= '') then
+				table.insert(colheadernums, tonumber(mw.ustring.match(k, cfg.pattern.colheadernum)))
+			elseif (mw.ustring.match(k, cfg.pattern.colnum) and v ~= '') then
+				table.insert(colnums, tonumber(mw.ustring.match(k, cfg.pattern.colnum)))
+			elseif (mw.ustring.match(k, cfg.pattern.colfooternum) and v ~= '') then
+				table.insert(colfooternums, tonumber(mw.ustring.match(k, cfg.pattern.colfooternum)))
 			end
 		end
 	end
@@ -779,7 +779,7 @@ function p._withColumns(pargs)
 	if (#colheadernums > 0) then
 		row = coltable:tag('tr')
 		for k, n in ipairs(colheadernums) do
-			col = row:tag('td'):addClass('navbox-abovebelow')
+			col = row:tag('th'):addClass('navbox-abovebelow')
 			col:cssText(concatstyles({
 				(k > 1) and 'border-left:2px solid #fdfdfd' or '',
 				'font-weight:bold',
@@ -857,9 +857,191 @@ function p._withColumns(pargs)
 	return p._navbox(targs)
 end --p._withColumns
 
+-- Bulgarian parameter aliases. English parameter names remain supported.
+local aliases = {
+	-- Main rows and general options
+	['заглавие'] = 'title',
+	['заглавие-клас'] = 'titleclass',
+	['заглавие-стил'] = 'titlestyle',
+	['над'] = 'above',
+	['над-клас'] = 'aboveclass',
+	['над-стил'] = 'abovestyle',
+	['отдолу'] = 'below',
+	['отдолу-клас'] = 'belowclass',
+	['отдолу-стил'] = 'belowstyle',
+	['основен-стил'] = 'basestyle',
+	['стил'] = 'style',
+	['вътрешен-стил'] = 'innerstyle',
+	['рамка'] = 'border',
+	['състояние'] = 'state',
+	['редуване'] = 'evenodd',
+	['проследяване'] = 'tracking',
+	['без-категория'] = 'nocat',
+	['без-категории'] = 'nocat',
+	['без-пренасяне'] = 'nowrapitems',
+	['име'] = 'name',
+	['навигация'] = 'navbar',
+	['клас'] = 'navboxclass',
+	['тяло-клас'] = 'bodyclass',
+	['стилове-шаблон'] = 'templatestyles',
+	['стилове-подшаблон'] = 'childtemplatestyles',
+	['осиротял'] = 'orphan',
+
+	-- Groups and lists
+	['група-клас'] = 'groupclass',
+	['група-стил'] = 'groupstyle',
+	['ширина-група'] = 'groupwidth',
+	['списък1'] = 'list1',
+	['списък-стил'] = 'liststyle',
+	['списък-клас'] = 'listclass',
+	['списък-отстъп'] = 'listpadding',
+	['списък1-отстъп'] = 'list1padding',
+	['нечетен-стил'] = 'oddstyle',
+	['четен-стил'] = 'evenstyle',
+	['съдържание-стил'] = 'contentstyle',
+	['заглавие-раздел-стил'] = 'secttitlestyle',
+	['избран'] = 'selected',
+
+	-- Images
+	['картинка'] = 'image',
+	['картинка-клас'] = 'imageclass',
+	['картинка-стил'] = 'imagestyle',
+	['картинка-ляво'] = 'imageleft',
+	['картинка-ляво-стил'] = 'imageleftstyle',
+
+	-- Columns
+	['ширина'] = 'colwidth',
+	['ширина-колона'] = 'colwidth',
+	['стил-таблица-колони'] = 'coltablestyle',
+	['стил-заглавка-колони'] = 'colheaderstyle',
+	['стил-долен-ред-колони'] = 'colfooterstyle',
+	['стил-колони'] = 'colstyle',
+	['стил-четни-колони'] = 'evencolstyle',
+	['стил-нечетни-колони'] = 'oddcolstyle',
+	['пълна-ширина'] = 'fullwidth',
+	['отстъп'] = 'padding',
+}
+
+-- Convert Bulgarian parameter names to their English equivalents.
+-- A non-empty English value takes precedence. If it is empty, use the
+-- Bulgarian value. Empty values are removed so they behave like absent args.
+local function isEmptyArg(value)
+	return value == nil or mw.text.trim(tostring(value)) == ''
+end
+
+local numberedAliases = {
+	-- Groups and lists
+	['група'] = 'group%d',
+	['група-стил'] = 'group%dstyle',
+	['списък'] = 'list%d',
+	['списък-стил'] = 'list%dstyle',
+	['списък-клас'] = 'list%dclass',
+	['съдържание'] = 'content%d',
+	['съдържание-стил'] = 'content%dstyle',
+	['раздел'] = 'sect%d',
+	['секция'] = 'section%d',
+	['секция-заглавие-стил'] = 'section%dtitlestyle',
+	['съкращение'] = 'abbr%d',
+	['състояние'] = 'state%d',
+
+	-- Images
+	['картинка'] = 'image%d',
+	['картинка-ляво'] = 'imageleft%d',
+
+	-- Columns
+	['колона'] = 'col%d',
+	['заглавка-колона'] = 'colheader%d',
+	['заглавка-колона-стил'] = 'colheader%dstyle',
+	['заглавка-колона-обединяване'] = 'colheader%dcolspan',
+	['долен-ред-колона'] = 'colfooter%d',
+	['долен-ред-колона-стил'] = 'colfooter%dstyle',
+	['долен-ред-колона-обединяване'] = 'colfooter%dcolspan',
+	['ширина-колона'] = 'colwidth%d',
+	['стил-колона'] = 'col%dstyle',
+}
+
+local function applyAlias(args, source, target)
+	local sourceValue = args[source]
+	local targetValue = args[target]
+	if isEmptyArg(targetValue) then
+		if not isEmptyArg(sourceValue) then
+			args[target] = sourceValue
+		else
+			args[target] = nil
+		end
+	end
+	args[source] = nil
+end
+
+local function normalizeAliases(args)
+	-- Resolve exact aliases deterministically. Explicit English values win.
+	local sources = {}
+	for key in pairs(aliases) do
+		if args[key] ~= nil then table.insert(sources, key) end
+	end
+	table.sort(sources)
+	for _, source in ipairs(sources) do
+		applyAlias(args, source, aliases[source])
+	end
+
+	-- Match longer prefixes first (картинка-ляво before картинка).
+	local prefixes = {}
+	for prefix in pairs(numberedAliases) do table.insert(prefixes, prefix) end
+	table.sort(prefixes, function(a, b) return #a > #b end)
+
+	local numberedSources = {}
+	for key in pairs(args) do
+		if type(key) == 'string' then
+			for _, prefix in ipairs(prefixes) do
+				local number, suffix = mw.ustring.match(key, '^' .. prefix .. '(%d+)(.*)$')
+				if number then
+					local target = mw.ustring.format(numberedAliases[prefix], tonumber(number)) .. suffix
+					table.insert(numberedSources, {source = key, target = target})
+					break
+				end
+			end
+		end
+	end
+	table.sort(numberedSources, function(a, b) return a.source < b.source end)
+	for _, item in ipairs(numberedSources) do
+		applyAlias(args, item.source, item.target)
+	end
+
+	-- The legacy Bulgarian flag means collapsed, not a literal state value.
+	local hidden = args['скрит']
+	args['скрит'] = nil
+	if not isEmptyArg(hidden) and isEmptyArg(args.state) then
+		args.state = 'collapsed'
+	elseif isEmptyArg(args.state) then
+		args.state = nil
+	end
+
+	local mobile_view = args['мобилен-изглед']
+	args['мобилен-изглед'] = nil
+	if not isEmptyArg(mobile_view) and isEmptyArg(args.mobile) then
+		args.mobile = 'yes'
+	elseif isEmptyArg(args.state) then
+		args.mobile = nil
+	end
+	
+	-- Empty English arguments also behave like absent arguments.
+	for key, value in pairs(args) do
+		if type(key) == 'string' and isEmptyArg(value) then args[key] = nil end
+	end
+	return args
+end
+
 -- Template entry points
 function p.navbox (frame, boxtype)
 	local function readArgs(args, prefix)
+		local function readSubgroups(element, i)
+			if inArray(cfg.keyword.subgroups, args[prefix .. andnum(element, i)]) then
+				for _, v in ipairs(cfg.arg.subgroups_and_num) do
+					readArgs(args, prefix .. mw.ustring.format(v, i) .. "_")
+				end
+				readArgs(args, prefix .. andnum('col', i) .. "_")
+			end
+		end	
 		-- Read the arguments in the order they'll be output in, to make references
 		-- number in the right order.
 		local _
@@ -867,14 +1049,21 @@ function p.navbox (frame, boxtype)
 		_ = args[prefix .. cfg.arg.above]
 		-- Limit this to 20 as covering 'most' cases (that's a SWAG) and because
 		-- iterator approach won't work here
+		local boxtype = args.type or cfg.keyword[boxtype]
+		if boxtype == cfg.keyword.with_columns then
+			for i = 1, 20 do
+				_ = args[prefix .. andnum('colheader', i)]
+			end		
+			for i = 1, 20 do
+				readSubgroups('col', i)
+			end		
+			for i = 1, 20 do
+				_ = args[prefix .. andnum('colfooter', i)]
+			end		
+		end
 		for i = 1, 20 do
 			_ = args[prefix .. andnum('group', i)]
-			if inArray(cfg.keyword.subgroups, args[prefix .. andnum('list', i)]) then
-				for _, v in ipairs(cfg.arg.subgroups_and_num) do
-					readArgs(args, prefix .. string.format(v, i) .. "_")
-				end
-				readArgs(args, prefix .. andnum('col', i) .. "_")
-			end
+			readSubgroups('list', i)
 		end
 		_ = args[prefix .. cfg.arg.below]
 	end
@@ -882,7 +1071,8 @@ function p.navbox (frame, boxtype)
 	if not getArgs then
 		getArgs = require('Module:Arguments').getArgs
 	end
-	local args = getArgs(frame, {wrappers = {cfg.pattern[boxtype or 'navbox'], 'Потребител:Ted Masters/Пясъчник/пробна', 'Потребител:Ted Masters/Пясъчник/пробна2', 'Потребител:Ted Masters/Пясъчник/пробна3'}})
+	local args = getArgs(frame, {wrappers = {cfg.pattern[boxtype or 'navbox']}})
+	normalizeAliases(args)
 	readArgs(args, "")
 	args.argHash = nil -- we shouldn't accept argHash passed from a template
 	args.type = args.type or cfg.keyword[boxtype]
