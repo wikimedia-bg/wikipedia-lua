@@ -221,10 +221,12 @@ body.skin--responsive .navbox-image img {
 		background-color: var(--background-color-base) !important;
 		color: var(--color-base) !important;
 	}
-	html.skin-theme-clientpref-night .navbox a:not([role="button"]) {
+	html.skin-theme-clientpref-night .navbox a:not([role="button"]),
+	html.skin-theme-clientpref-night .navbox-mobile a:not([role="button"]) {
   		color: var(--color-progressive) !important;
 	}
-	html.skin-theme-clientpref-night .navbox a.new:not([role="button"]) {
+	html.skin-theme-clientpref-night .navbox a.new:not([role="button"]),
+	html.skin-theme-clientpref-night .navbox-mobile a.new:not([role="button"]) {
   		color: var(--color-destructive) !important;
 	}
 }
@@ -263,10 +265,12 @@ body.skin--responsive .navbox-image img {
 		background-color: var(--background-color-base) !important;
 		color: var(--color-base) !important;
 	}
-	html.skin-theme-clientpref-os .navbox a:not([role="button"]) {
+	html.skin-theme-clientpref-os .navbox a:not([role="button"]),
+	html.skin-theme-clientpref-os .navbox-mobile a:not([role="button"]) {
   		color: var(--color-progressive) !important;
 	}
-	html.skin-theme-clientpref-os .navbox a.new:not([role="button"]) {
+	html.skin-theme-clientpref-os .navbox a.new:not([role="button"]),
+	html.skin-theme-clientpref-os .navbox-mobile a.new:not([role="button"]) {
   		color: var(--color-destructive) !important;
 	}
 }
