@@ -200,7 +200,7 @@ function p._navbox(args)
 				-- id for aria-labelledby attribute
 				:attr('id', mw.uri.anchorEncode(args[cfg.arg.title]) .. args.argHash)
 				:addClass(args[cfg.arg.titleclass])
-				:css('font-size', '114%')
+				:css('font-size', '110%')
 				:css('margin', '0 4em')
 				:wikitext(processItem(args[cfg.arg.title]))
 	end
