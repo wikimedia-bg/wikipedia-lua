@@ -148,35 +148,6 @@ tr + tr > .navbox-list {
 	font-variant: small-caps;
 }
 
-/* Бутони, създавани от CollapsibleTables. */
-.collapseButton {
-	/* @noflip */
-	float: right;
-	font-weight: normal;
-	/* @noflip */
-	margin-left: 0.5em;
-	/* @noflip */
-	text-align: right;
-	width: auto;
-}
-
-.navbox .collapseButton,
-.navbox-mobile .collapseButton {
-	width: 6em;
-}
-
-/* JQuery makeCollapsible. */
-.mw-parser-output .mw-collapsible-toggle {
-	font-weight: normal;
-	/* @noflip */
-	text-align: right;
-}
-
-.navbox .mw-collapsible-toggle,
-.navbox-mobile .mw-collapsible-toggle {
-	width: 6em;
-}
-
 /* Предотвратява пренасянето на връзките в навигационни списъци. */
 .nowraplinks a {
 	white-space: nowrap;
@@ -260,8 +231,8 @@ body.skin--responsive .navbox-image img {
 	html.skin-theme-clientpref-os .navbox-odd {
 		background-color: inherit !important;
 	}
-	html.skin-theme-clientpref-os .navbox .mw-collapsible-toggle,
-	html.skin-theme-clientpref-os .navbox-mobile .mw-collapsible-toggle {
+	html.skin-theme-clientpref-os .navbox .mw-collapsible-text,
+	html.skin-theme-clientpref-os .navbox-mobile .mw-collapsible-text {
 		background-color: var(--background-color-base) !important;
 		color: var(--color-base) !important;
 	}
