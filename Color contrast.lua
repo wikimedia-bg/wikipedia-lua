@@ -1,10 +1,9 @@
---
 -- This module implements
---  {{Color contrast ratio}}
---  {{Greater color contrast ratio}}
---  {{ColorToLum}}
---  {{RGBColorToLum}}
---
+-- {{Color contrast ratio}}
+-- {{Greater color contrast ratio}}
+-- {{ColorToLum}}
+-- {{RGBColorToLum}}
+
 local p = {}
 local HTMLcolor = mw.loadData('Module:Color contrast/colors')
 
@@ -81,21 +80,21 @@ local function color2lum(c)
 		return L
 	end
 
-	-- convert from hsl
-	if mw.ustring.match(c,'^hsl%([%s]*[0-9][0-9%.]*[%s]*,[%s]*[0-9][0-9%.]*%%[%s]*,[%s]*[0-9][0-9%.]*%%[%s]*%)$') then
-		local h, s, l = mw.ustring.match(c,'^hsl%([%s]*([0-9][0-9%.]*)[%s]*,[%s]*([0-9][0-9%.]*)%%[%s]*,[%s]*([0-9][0-9%.]*)%%[%s]*%)$')
+	-- convert from hsl / hsla (accepts comma or space delimiters)
+	if mw.ustring.match(c,'^hsla?%([%s]*[0-9][0-9%.]*[%s]*[,%s][%s]*[0-9][0-9%.]*%%[%s]*[,%s][%s]*[0-9][0-9%.]*%%.*%)$') then
+		local h, s, l = mw.ustring.match(c,'^hsla?%([%s]*([0-9][0-9%.]*)[%s]*[,%s][%s]*([0-9][0-9%.]*)%%[%s]*[,%s][%s]*([0-9][0-9%.]*)%%.*%)$')
 		return hsl2lum(tonumber(h), tonumber(s)/100, tonumber(l)/100)
 	end
 
-	-- convert from rgb
-	if mw.ustring.match(c,'^rgb%([%s]*[0-9][0-9]*[%s]*,[%s]*[0-9][0-9]*[%s]*,[%s]*[0-9][0-9]*[%s]*%)$') then
-		local R, G, B = mw.ustring.match(c,'^rgb%([%s]*([0-9][0-9]*)[%s]*,[%s]*([0-9][0-9]*)[%s]*,[%s]*([0-9][0-9]*)[%s]*%)$')
+	-- convert from rgb / rgba (numeric values 0 to 255)
+	if mw.ustring.match(c,'^rgba?%([%s]*[0-9][0-9]*[%s]*[,%s][%s]*[0-9][0-9]*[%s]*[,%s][%s]*[0-9][0-9]*.*%)$') then
+		local R, G, B = mw.ustring.match(c,'^rgba?%([%s]*([0-9][0-9]*)[%s]*[,%s][%s]*([0-9][0-9]*)[%s]*[,%s][%s]*([0-9][0-9]*).*%)$')
 		return rgbdec2lum(tonumber(R), tonumber(G), tonumber(B))
 	end
 
-	-- convert from rgb percent
-	if mw.ustring.match(c,'^rgb%([%s]*[0-9][0-9%.]*%%[%s]*,[%s]*[0-9][0-9%.]*%%[%s]*,[%s]*[0-9][0-9%.]*%%[%s]*%)$') then
-		local R, G, B = mw.ustring.match(c,'^rgb%([%s]*([0-9][0-9%.]*)%%[%s]*,[%s]*([0-9][0-9%.]*)%%[%s]*,[%s]*([0-9][0-9%.]*)%%[%s]*%)$')
+	-- convert from rgb / rgba percent
+	if mw.ustring.match(c,'^rgba?%([%s]*[0-9][0-9%.]*%%[%s]*[,%s][%s]*[0-9][0-9%.]*%%[%s]*[,%s][%s]*[0-9][0-9%.]*%%.*%)$') then
+		local R, G, B = mw.ustring.match(c,'^rgba?%([%s]*([0-9][0-9%.]*)%%[%s]*[,%s][%s]*([0-9][0-9%.]*)%%[%s]*[,%s][%s]*([0-9][0-9%.]*)%%.*%)$')
 		return rgbdec2lum(255*tonumber(R)/100, 255*tonumber(G)/100, 255*tonumber(B)/100)
 	end
 
@@ -104,13 +103,13 @@ local function color2lum(c)
 
 	-- split into rgb
 	local cs = mw.text.split(c or '', '')
-	if( #cs == 6 ) then
+	if( #cs == 6 or #cs == 8 ) then -- Accepts 6 digits (#RRGGBB) or 8 digits (#RRGGBBAA)
 		local R = 16*tonumber('0x' .. cs[1]) + tonumber('0x' .. cs[2])
 		local G = 16*tonumber('0x' .. cs[3]) + tonumber('0x' .. cs[4])
 		local B = 16*tonumber('0x' .. cs[5]) + tonumber('0x' .. cs[6])
 
 		return rgbdec2lum(R, G, B)
-	elseif ( #cs == 3 ) then
+	elseif ( #cs == 3 or #cs == 4 ) then -- Accepts 3 digits (#RGB) or 4 digits (#RGBA)
 		local R = 16*tonumber('0x' .. cs[1]) + tonumber('0x' .. cs[1])
 		local G = 16*tonumber('0x' .. cs[2]) + tonumber('0x' .. cs[2])
 		local B = 16*tonumber('0x' .. cs[3]) + tonumber('0x' .. cs[3])
@@ -149,16 +148,16 @@ function p._greatercontrast(args)
 
 	if css then
 		local c1 = args[1] or ''
-		if mw.ustring.match(c1, '^[A-Fa-f0-9][A-Fa-f0-9][A-Fa-f0-9]$') or
-			mw.ustring.match(c1, '^[A-Fa-f0-9][A-Fa-f0-9][A-Fa-f0-9][A-Fa-f0-9][A-Fa-f0-9][A-Fa-f0-9]$') then
+		if string.match(c1, '^[A-Fa-f0-9][A-Fa-f0-9][A-Fa-f0-9][A-Fa-f0-9]?$') or
+			string.match(c1, '^[A-Fa-f0-9][A-Fa-f0-9][A-Fa-f0-9][A-Fa-f0-9][A-Fa-f0-9][A-Fa-f0-9][A-Fa-f0-9]?[A-Fa-f0-9]?$') then
 				c1 = '#' .. c1
 		end
-		if mw.ustring.match(c2, '^[A-Fa-f0-9][A-Fa-f0-9][A-Fa-f0-9]$') or
-			mw.ustring.match(c2, '^[A-Fa-f0-9][A-Fa-f0-9][A-Fa-f0-9][A-Fa-f0-9][A-Fa-f0-9][A-Fa-f0-9]$') then
+		if string.match(c2, '^[A-Fa-f0-9][A-Fa-f0-9][A-Fa-f0-9][A-Fa-f0-9]?$') or
+			string.match(c2, '^[A-Fa-f0-9][A-Fa-f0-9][A-Fa-f0-9][A-Fa-f0-9][A-Fa-f0-9][A-Fa-f0-9][A-Fa-f0-9]?[A-Fa-f0-9]?$') then
 				c2 = '#' .. c2
 		end
-		if mw.ustring.match(v3, '^[A-Fa-f0-9][A-Fa-f0-9][A-Fa-f0-9]$') or
-			mw.ustring.match(v3, '^[A-Fa-f0-9][A-Fa-f0-9][A-Fa-f0-9][A-Fa-f0-9][A-Fa-f0-9][A-Fa-f0-9]$') then
+		if string.match(c3, '^[A-Fa-f0-9][A-Fa-f0-9][A-Fa-f0-9][A-Fa-f0-9]?$') or
+			string.match(c3, '^[A-Fa-f0-9][A-Fa-f0-9][A-Fa-f0-9][A-Fa-f0-9][A-Fa-f0-9][A-Fa-f0-9][A-Fa-f0-9]?[A-Fa-f0-9]?$') then
 				c3 = '#' .. c3
 		end
 		return 'background-color:' .. c1 .. '; color:' .. ((ratio1 > 0) and (ratio2 > 0) and ((ratio1 + bias > ratio2) and c2 or c3) or '') .. ';'
@@ -183,30 +182,29 @@ end
 
 function p._styleratio(args)
 	local style = (args[1] or ''):lower()
-	local bg, fg = 'white', 'black'
 	local lum_bg, lum_fg = 1, 0
 
 	if args[2] then
 		local lum = color2lum(args[2])
-		if lum ~= '' then bg, lum_bg = args[2], lum end
+		if lum ~= '' then lum_bg = lum end
 	end
 	if args[3] then
 		local lum = color2lum(args[3])
-		if lum ~= '' then fg, lum_fg = args[3], lum end
+		if lum ~= '' then lum_fg = lum end
 	end
 
 	local slist = mw.text.split(mw.ustring.gsub(mw.ustring.gsub(style or '', '&#[Xx]23;', '#'), '&#35;', '#'), ';')
 	for k = 1,#slist do
 		local s = slist[k]
-		local k,v = s:match( '^[%s]*([^:]-):([^:]-)[%s;]*$' )
-		k = k or ''
-		v = v or ''
-		if (k:match('^[%s]*(background)[%s]*$') or k:match('^[%s]*(background%-color)[%s]*$')) then
-			local lum = color2lum(v)
-			if( lum ~= '' ) then bg, lum_bg = v, lum end
-		elseif (k:match('^[%s]*(color)[%s]*$')) then
-			local lum = color2lum(v)
-			if( lum ~= '' ) then bg, lum_fg = v, lum end
+		local prop, val = s:match( '^[%s]*([^:]-):([^:]-)[%s;]*$' )
+		prop = prop or ''
+		val = val or ''
+		if (prop:match('^[%s]*(background)[%s]*$') or prop:match('^[%s]*(background%-color)[%s]*$')) then
+			local lum = color2lum(val)
+			if( lum ~= '' ) then lum_bg = lum end
+		elseif (prop:match('^[%s]*(color)[%s]*$')) then
+			local lum = color2lum(val)
+			if( lum ~= '' ) then lum_fg = lum end
 		end
 	end
 	if lum_bg > lum_fg then
@@ -221,7 +219,7 @@ Use {{#invoke:Color contrast|somecolor}} directly or
 {{#invoke:Color contrast}} from a wrapper template.
 
 Parameters:
-	-- |1=	— required; A color to check.
+	-- |1= — required; A color to check.
 --]]
 function p.lum(frame)
 	local color = frame.args[1] or frame:getParent().args[1]
