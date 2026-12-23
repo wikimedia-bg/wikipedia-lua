@@ -1,0 +1,257 @@
+.navbox,
+.navbox-mobile {
+	box-sizing: border-box;
+	border: 1px solid var(--border-color-base, #aaa);
+	width: 100%;
+	clear: both;
+	font-size: 88%;
+	text-align: center;
+	padding: 1px;
+	margin: 1em auto 0; /* Prevent preceding content from clinging to navboxes */
+}
+
+.navbox,
+.navbox-mobile,
+.navbox-subgroup {
+	background-color: #fdfdfd;
+}
+
+ol + .navbox,
+ol + .navbox-mobile,
+ul + .navbox,
+ul + .navbox-mobile {
+	margin-top: 0.5em;
+}
+
+.navbox .navbox,
+.navbox .navbox-mobile,
+.navbox-mobile .navbox,
+.navbox-mobile .navbox-mobile {
+	margin-top: 0; /* No top margin for nested navboxes */
+}
+
+.navbox + .navbox-styles + .navbox,
+.navbox + .navbox-styles + .navbox-mobile,
+.navbox-mobile + .navbox-styles + .navbox,
+.navbox-mobile + .navbox-styles + .navbox-mobile,
+/* category positions are wrapped in an "empty" span in Parsoid [[phab:T378906]] */
+.navbox + span.mw-empty-elt + .navbox-styles + .navbox,
+.navbox + span.mw-empty-elt + .navbox-styles + .navbox-mobile,
+.navbox-mobile + span.mw-empty-elt + .navbox-styles + .navbox,
+.navbox-mobile + span.mw-empty-elt + .navbox-styles + .navbox-mobile {
+	margin-top: -1px; /* Single pixel border between adjacent navboxes */
+}
+
+.navbox-inner,
+.navbox-subgroup {
+	width: 100%;
+}
+
+.navbox-group,
+.navbox-title,
+.navbox-abovebelow {
+	padding: 0.25em 1em;
+	line-height: 1.5em;
+	text-align: center;
+}
+
+.navbox-group {
+	white-space: nowrap;
+	/* @noflip */
+	text-align: right;
+}
+
+.navbox-list {
+	line-height: 1.5em;
+	border-color: #fdfdfd; /* Must match background color */
+}
+
+.navbox-list-with-group {
+	text-align: left;
+	border-left-width: 2px;
+	border-left-style: solid;
+}
+
+.navbox-abovebelow,
+.navbox-group {
+	background-color: #ddf; /* Level 2 color */
+}
+
+/* cell spacing for navbox cells */
+/* Borders above 2nd, 3rd, etc. rows */
+/* TODO: figure out how to replace tr as structure;
+ * with div structure it should be just a matter of first-child */
+tr + tr > .navbox-abovebelow,
+tr + tr > .navbox-group,
+tr + tr > .navbox-image,
+tr + tr > .navbox-list {
+	border-top: 2px solid #fdfdfd; /* Must match background color */
+}
+
+.navbox-title {
+	background-color: #ccf; /* Level 1 color */
+}
+
+.navbox-subgroup .navbox-title {
+	background-color: #ddf; /* Level 2 color */
+}
+
+.navbox-subgroup .navbox-group,
+.navbox-subgroup .navbox-abovebelow {
+	background-color: #e6e6ff; /* Level 3 color */
+}
+
+.navbox-even {
+	background-color: #f7f7f7;
+}
+
+.navbox-odd {
+	background-color: transparent;
+}
+
+/* TODO: figure out how to remove reliance on td as structure */
+.navbox .hlist td dl,
+.navbox .hlist td ol,
+.navbox .hlist td ul,
+.navbox td.hlist dl,
+.navbox td.hlist ol,
+.navbox td.hlist ul,
+.navbox-mobile .hlist td dl,
+.navbox-mobile .hlist td ol,
+.navbox-mobile .hlist td ul,
+.navbox-mobile td.hlist dl,
+.navbox-mobile td.hlist ol,
+.navbox-mobile td.hlist ul {
+	padding: 0.125em 0;
+}
+
+.navbox .navbar,
+.navbox-mobile .navbar {
+	display: block;
+	font-size: 100%;
+}
+
+.navbox-title .navbar {
+	/* @noflip */
+	float: left;
+	/* @noflip */
+	text-align: left;
+	/* @noflip */
+	margin-right: 0.5em;
+}
+
+.navbar li {
+	word-spacing: -0.125em;
+}
+
+.navbar.mini li span {
+	font-variant: small-caps;
+}
+
+/* Бутони, създавани от CollapsibleTables. */
+.collapseButton {
+	/* @noflip */
+	float: right;
+	font-weight: normal;
+	/* @noflip */
+	margin-left: 0.5em;
+	/* @noflip */
+	text-align: right;
+	width: auto;
+}
+
+.navbox .collapseButton,
+.navbox-mobile .collapseButton {
+	width: 6em;
+}
+
+/* JQuery makeCollapsible. */
+.mw-parser-output .mw-collapsible-toggle {
+	font-weight: normal;
+	/* @noflip */
+	text-align: right;
+}
+
+.navbox .mw-collapsible-toggle,
+.navbox-mobile .mw-collapsible-toggle {
+	width: 6em;
+}
+
+/* Предотвратява пренасянето на връзките в навигационни списъци. */
+.nowraplinks a {
+	white-space: nowrap;
+}
+
+/** T367463 */
+body.skin--responsive .navbox-image img {
+	max-width: none !important;
+}
+
+/* При експлицитно избрана тъмна тема */
+@media screen {
+	html.skin-theme-clientpref-night .navbox-list,
+	html.skin-theme-clientpref-night tr + tr > .navbox-abovebelow,
+	html.skin-theme-clientpref-night tr + tr > .navbox-group,
+	html.skin-theme-clientpref-night tr + tr > .navbox-image,
+	html.skin-theme-clientpref-night tr + tr > .navbox-list {
+		border-top: 2px solid transparent !important; /* WikimediaMessages doesn't catch this, making the border stand out in dark mode */
+	}
+	html.skin-theme-clientpref-night .navbox,
+	html.skin-theme-clientpref-night .navbox-mobile,
+	html.skin-theme-clientpref-night .navbox-subgroup,
+	html.skin-theme-clientpref-night .navbox th,
+	html.skin-theme-clientpref-night .navbox-mobile th,
+	html.skin-theme-clientpref-night .navbox-title,
+	html.skin-theme-clientpref-night .navbox-abovebelow,
+	html.skin-theme-clientpref-night th.navbox-group,
+	html.skin-theme-clientpref-night .navbox-subgroup .navbox-title,
+	html.skin-theme-clientpref-night .navbox-subgroup .navbox-group,
+	html.skin-theme-clientpref-night .navbox-subgroup .navbox-abovebelow {
+		background-color: var(--background-color-base) !important;
+		color: var(--color-base) !important;
+	}
+	html.skin-theme-clientpref-night .navbox-even {
+		background-color: var(--background-color-neutral-subtle) !important;
+	}
+	html.skin-theme-clientpref-os .navbox-odd {
+		background-color: inherit !important;
+	}
+}
+
+/* При автоматично наследяване на тъмната тема от браузър/ОС */
+@media screen and (prefers-color-scheme: dark) {
+	html.skin-theme-clientpref-os .navbox-list,
+	html.skin-theme-clientpref-os tr + tr > .navbox-abovebelow,
+	html.skin-theme-clientpref-os tr + tr > .navbox-group,
+	html.skin-theme-clientpref-os tr + tr > .navbox-image,
+	html.skin-theme-clientpref-os tr + tr > .navbox-list {
+		border-top: 2px solid transparent !important; /* WikimediaMessages doesn't catch this, making the border stand out in dark mode */
+	}
+	html.skin-theme-clientpref-os .navbox,
+	html.skin-theme-clientpref-os .navbox-mobile,
+	html.skin-theme-clientpref-os .navbox-subgroup,
+	html.skin-theme-clientpref-os .navbox th,
+	html.skin-theme-clientpref-os .navbox-mobile th,
+	html.skin-theme-clientpref-os .navbox-titl,
+	html.skin-theme-clientpref-os .navbox-abovebelow,
+	html.skin-theme-clientpref-os th.navbox-group,
+	html.skin-theme-clientpref-os .navbox-subgroup .navbox-title,
+	html.skin-theme-clientpref-os .navbox-subgroup .navbox-group,
+	html.skin-theme-clientpref-os .navbox-subgroup .navbox-abovebelow {
+		background-color: var(--background-color-base) !important;
+		color: var(--color-base) !important;
+	}
+	html.skin-theme-clientpref-os .navbox-even {
+		background-color: var(--background-color-neutral-subtle) !important;
+	}
+	html.skin-theme-clientpref-os .navbox-odd {
+		background-color: inherit !important;
+	}
+}
+
+@media print {
+	body.ns-0 .navbox,
+	body.ns-0 .navbox-mobile {
+		display: none !important;
+	}
+}
