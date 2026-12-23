@@ -187,8 +187,8 @@ body.skin--responsive .navbox-image img {
 	html.skin-theme-clientpref-night .navbox-odd {
 		background-color: inherit !important;
 	}
-	html.skin-theme-clientpref-night .navbox .mw-collapsible-toggle,
-	html.skin-theme-clientpref-night .navbox-mobile .mw-collapsible-toggle {
+	html.skin-theme-clientpref-night .navbox .mw-collapsible-text,
+	html.skin-theme-clientpref-night .navbox-mobile .mw-collapsible-text {
 		background-color: var(--background-color-base) !important;
 		color: var(--color-base) !important;
 	}
