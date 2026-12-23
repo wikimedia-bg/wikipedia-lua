@@ -52,6 +52,7 @@ cfg.class = {
 	collapsed = 'mw-collapsed',
 	collapsible = 'mw-collapsible',
 	navbox = 'navbox',
+	navbox_mobile = 'navbox-mobile',
 	navbox_abovebelow = 'navbox-abovebelow',
 	navbox_group = 'navbox-group',
 	navbox_image = 'navbox-image',
