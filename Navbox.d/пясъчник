@@ -1020,7 +1020,7 @@ local function normalizeAliases(args)
 	args['мобилен-изглед'] = nil
 	if not isEmptyArg(mobile_view) and isEmptyArg(args.mobile) then
 		args.mobile = 'yes'
-	elseif isEmptyArg(args.state) then
+	elseif isEmptyArg(args.mobile) then
 		args.mobile = nil
 	end
 	
