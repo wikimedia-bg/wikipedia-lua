@@ -958,6 +958,8 @@ local numberedAliases = {
 	['долен-ред-колона-обединяване'] = 'colfooter%dcolspan',
 	['ширина-колона'] = 'colwidth%d',
 	['стил-колона'] = 'col%dstyle',
+	-- Compatibility aliases
+	['colheader'] = 'col%dheader',
 }
 
 local function applyAlias(args, source, target)
