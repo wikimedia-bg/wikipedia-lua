@@ -228,6 +228,10 @@ body.skin--responsive .navbox-image img {
 	html.skin-theme-clientpref-night .navbox-mobile a.new:not([role="button"]) {
   		color: var(--color-destructive) !important;
 	}
+	html.skin-theme-clientpref-night .navbox [style*="color:"],
+	html.skin-theme-clientpref-night .navbox-mobile [style*="color:"] {
+		color: var(--color-base) !important;
+	}
 }
 
 /* При автоматично наследяване на тъмната тема от браузър/ОС */
@@ -274,6 +278,10 @@ body.skin--responsive .navbox-image img {
 	html.skin-theme-clientpref-os .navbox a.new:not([role="button"]),
 	html.skin-theme-clientpref-os .navbox-mobile a.new:not([role="button"]) {
   		color: var(--color-destructive) !important;
+	}
+	html.skin-theme-clientpref-os .navbox [style*="color:"],
+	html.skin-theme-clientpref-os .navbox-mobile [style*="color:"] {
+		color: var(--color-base) !important;
 	}
 }
 
