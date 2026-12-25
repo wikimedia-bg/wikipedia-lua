@@ -49,8 +49,8 @@ cfg.keyword = {
 
 cfg.class = {
 	autocollapse = 'autocollapse',
-	collapsed = 'mw-collapsed',
-	collapsible = 'mw-collapsible',
+	collapsed = 'collapsed',
+	collapsible = 'collapsible',
 	navbox = 'navbox',
 	navbox_mobile = 'navbox-mobile',
 	navbox_abovebelow = 'navbox-abovebelow',
