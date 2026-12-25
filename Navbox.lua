@@ -950,7 +950,7 @@ local numberedAliases = {
 
 	-- Columns
 	['колона'] = 'col%d',
-	['заглавка-колона'] = 'colheader%d',
+	['заглавка-колона'] = 'col%dheader',
 	['заглавка-колона-стил'] = 'colheader%dstyle',
 	['заглавка-колона-обединяване'] = 'colheader%dcolspan',
 	['долен-ред-колона'] = 'colfooter%d',
