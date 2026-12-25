@@ -196,6 +196,7 @@ body.skin--responsive .navbox-image img {
 	html.skin-theme-clientpref-night .navbox-title,
 	html.skin-theme-clientpref-night .navbox-abovebelow,
 	html.skin-theme-clientpref-night th.navbox-group,
+	html.skin-theme-clientpref-night .navbox-list,
 	html.skin-theme-clientpref-night .navbox-subgroup .navbox-title,
 	html.skin-theme-clientpref-night .navbox-subgroup .navbox-group,
 	html.skin-theme-clientpref-night .navbox-subgroup .navbox-abovebelow {
@@ -239,9 +240,10 @@ body.skin--responsive .navbox-image img {
 	html.skin-theme-clientpref-os .navbox-subgroup,
 	html.skin-theme-clientpref-os .navbox th,
 	html.skin-theme-clientpref-os .navbox-mobile th,
-	html.skin-theme-clientpref-os .navbox-titl,
+	html.skin-theme-clientpref-os .navbox-title,
 	html.skin-theme-clientpref-os .navbox-abovebelow,
 	html.skin-theme-clientpref-os th.navbox-group,
+	html.skin-theme-clientpref-os .navbox-list,
 	html.skin-theme-clientpref-os .navbox-subgroup .navbox-title,
 	html.skin-theme-clientpref-os .navbox-subgroup .navbox-group,
 	html.skin-theme-clientpref-os .navbox-subgroup .navbox-abovebelow {
