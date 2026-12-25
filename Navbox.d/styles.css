@@ -165,7 +165,7 @@ tr + tr > .navbox-list {
 .navbox .nowrap,
 .navbox-mobile .nowrap,
 .navbox .nowraplinks a,
-.navbox-mobile .nowraplinks a{
+.navbox-mobile .nowraplinks a {
 	white-space: nowrap;
 }
 
