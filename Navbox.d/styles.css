@@ -30,6 +30,10 @@ ul + .navbox-mobile {
 	margin-top: 0; /* No top margin for nested navboxes */
 }
 
+.navbox + .navbox,
+.navbox + .navbox-mobile,
+.navbox-mobile + .navbox,
+.navbox-mobile + .navbox-mobile,
 .navbox + .navbox-styles + .navbox,
 .navbox + .navbox-styles + .navbox-mobile,
 .navbox-mobile + .navbox-styles + .navbox,
@@ -148,8 +152,18 @@ tr + tr > .navbox-list {
 	font-variant: small-caps;
 }
 
-/* Предотвратява пренасянето на връзките в навигационни списъци. */
-.nowraplinks a {
+.navbox-title .collapseButton {
+	display: block; 
+	width: 6em;
+	/* @noflip */
+	float: right;
+}
+
+/* Предотвратява пренасянето на елементи с клас и при препратките в навигационни списъци */
+.navbox .nowrap,
+.navbox-mobile .nowrap,
+.navbox .nowraplinks a,
+.navbox-mobile .nowraplinks a{
 	white-space: nowrap;
 }
 
@@ -183,9 +197,11 @@ body.skin--responsive .navbox-image img {
 	}
 	html.skin-theme-clientpref-night .navbox-even {
 		background-color: var(--background-color-neutral-subtle) !important;
+		border-left-color: var(--border-color-inverted-fixed) !important;
 	}
 	html.skin-theme-clientpref-night .navbox-odd {
 		background-color: inherit !important;
+		border-left-color: var(--border-color-subtle) !important;
 	}
 	html.skin-theme-clientpref-night .navbox .mw-collapsible-toggle,
 	html.skin-theme-clientpref-night .navbox-mobile .mw-collapsible-toggle {
@@ -193,9 +209,7 @@ body.skin--responsive .navbox-image img {
 		color: var(--color-base) !important;
 	}
 	html.skin-theme-clientpref-night .navbox a:not([role="button"]),
-	html.skin-theme-clientpref-night .navbox-mobile a:not([role="button"]),
-	html.skin-theme-clientpref-night .navbox .mw-collapsible-text,
-	html.skin-theme-clientpref-night .navbox-mobile .mw-collapsible-text {
+	html.skin-theme-clientpref-night .navbox-mobile a:not([role="button"]) {
   		color: var(--color-progressive) !important;
 	}
 	html.skin-theme-clientpref-night .navbox a.new:not([role="button"]),
@@ -229,9 +243,11 @@ body.skin--responsive .navbox-image img {
 	}
 	html.skin-theme-clientpref-os .navbox-even {
 		background-color: var(--background-color-neutral-subtle) !important;
+		border-left-color: var(--border-color-inverted-fixed) !important;
 	}
 	html.skin-theme-clientpref-os .navbox-odd {
 		background-color: inherit !important;
+		border-left-color: var(--border-color-subtle) !important;
 	}
 	html.skin-theme-clientpref-os .navbox .mw-collapsible-toggle,
 	html.skin-theme-clientpref-os .navbox-mobile .mw-collapsible-toggle {
@@ -239,9 +255,7 @@ body.skin--responsive .navbox-image img {
 		color: var(--color-base) !important;
 	}
 	html.skin-theme-clientpref-os .navbox a:not([role="button"]),
-	html.skin-theme-clientpref-os .navbox-mobile a:not([role="button"]),
-	html.skin-theme-clientpref-os .navbox .mw-collapsible-text,
-	html.skin-theme-clientpref-os .navbox-mobile .mw-collapsible-text {
+	html.skin-theme-clientpref-os .navbox-mobile a:not([role="button"]) {
   		color: var(--color-progressive) !important;
 	}
 	html.skin-theme-clientpref-os .navbox a.new:not([role="button"]),
