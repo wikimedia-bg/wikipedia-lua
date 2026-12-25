@@ -157,6 +157,7 @@ tr + tr > .navbox-list {
 	width: 6em;
 	/* @noflip */
 	float: right;
+	white-space: nowrap
 }
 
 /* Предотвратява пренасянето на елементи с клас и при препратките в навигационни списъци */
