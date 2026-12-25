@@ -78,7 +78,7 @@ cfg.pattern = {
 	groupnum = '^group(%d+)$',
 	hlist = 'hlist',
 	listnum = '^list(%d+)$',
-	navbox = 'Шаблон:Навигационен шаблон/пясъчник',
+	navbox = 'Шаблон:Навигационен шаблон',
 	navbox_title = 'navbox-title',
 	nowrap = 'nowrap',
 	num = '(%d+)',
@@ -87,8 +87,8 @@ cfg.pattern = {
 	sectionnum = '^section(%d+)$',
 	sectnum = '^sect(%d+)$',
 	style = 'style$',
-	with_collapsible_groups = 'Шаблон:Навигационен шаблон със сгъваеми групи/пясъчник',
-	with_columns = 'Шаблон:Навигационен шаблон с колони/пясъчник'
+	with_collapsible_groups = 'Шаблон:Навигационен шаблон със сгъваеми групи',
+	with_columns = 'Шаблон:Навигационен шаблон с колони'
 
 }
 
