@@ -8,6 +8,7 @@
 	text-align: center;
 	padding: 1px;
 	margin: 1em auto 0; /* Prevent preceding content from clinging to navboxes */
+	overflow-x: scroll
 }
 
 .navbox,
