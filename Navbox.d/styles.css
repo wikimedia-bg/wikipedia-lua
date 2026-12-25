@@ -169,6 +169,11 @@ tr + tr > .navbox-list {
 	white-space: nowrap;
 }
 
+body.skin-minerva .navbox > .navbox-inner,
+body.skin-minerva .navbox-mobile > .navbox-inner{
+	margin: 0;
+}
+
 /** T367463 */
 body.skin--responsive .navbox-image img {
 	max-width: none !important;
