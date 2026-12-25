@@ -169,8 +169,12 @@ tr + tr > .navbox-list {
 	white-space: nowrap;
 }
 
-body.skin-minerva .navbox > .navbox-inner,
-body.skin-minerva .navbox-mobile > .navbox-inner{
+body.skin-minerva .navbox table.navbox-columns-table,
+body.skin-minerva .navbox table.navbox-inner,
+body.skin-minerva .navbox table.navbox-subgroup,
+body.skin-minerva .navbox-mobile table.navbox-columns-table,
+body.skin-minerva .navbox-mobile table.navbox-inner,
+body.skin-minerva .navbox-mobile table.navbox-subgroup {
 	margin: 0;
 }
 
