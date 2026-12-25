@@ -585,6 +585,7 @@ function p.main(frame)
 	local navboxParams = {
 		name = 'Нормативен контрол',
 		bodyclass = 'hlist hlist-big plainlinks',
+		mobile = 'y',
 		state = 'off',
 		navbar = 'off',
 	}
