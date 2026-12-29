@@ -374,7 +374,7 @@ end
 local function editAtWikidata(qid, pid)
 	if not (qid and mw.ustring.match(qid, '^%s*[Qq]?%d+%s*$')) then return '' end
 	local link = ':d:' .. mw.ustring.gsub(qid, '^%s*[Qq]?(%d+)%s*$', 'Q%1') .. mw.ustring.gsub(pid or '', '^%s*[Pp]?(%d+)%s*$', '#P%1')
-	return '[[Файл:OOjs UI icon edit-ltr-progressive.svg|frameless|text-top|10px|link=' .. link .. '|Редактиране в Уикиданни]]'
+	return '[[Файл:OOjs UI icon edit-ltr-progressive.svg|class=nomobile|frameless|text-top|10px|link=' .. link .. '|Редактиране в Уикиданни]]'
 end
 
 --[[==========================================================================]]
