@@ -1092,7 +1092,7 @@ local function getTaxobox(itemId)
 	-- GET DISTRIBUTION MAP
 	if entity.claims[PROPERTY.RANGE_MAP] then
 		local map = entity:getBestStatements(PROPERTY.RANGE_MAP)
-		if map[1].mainsnak.datavalue then
+		if map and map[1] and map[1].mainsnak and map[1].mainsnak.datavalue then
 			taxobox.map.name = map[1].mainsnak.datavalue.value
 			taxobox.map.description = getFileDescription(map[1])
 		end
